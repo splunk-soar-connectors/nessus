@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.2.5 <br>
 Product Vendor: Tenable <br>
 Product Name: Nessus <br>
-Minimum Product Version: 5.3.5
+Minimum Product Version: 7.0.0
 
 This app integrates with Tenable's Nessus scanner to provide endpoint-based investigative actions
 
@@ -15,6 +15,13 @@ mission control of the available policies.
 
 - Nessus(service) TCP(transport protocol) - 1241
 - Nessus(service) UDP(transport protocol) - 1241
+
+## Make request
+
+Use a relative path on the configured Nessus server, such as `/scans` to list scans or
+`/plugins/plugin/{id}` to view a plugin. The action uses the asset's API keys and returns
+the HTTP status and response text. Check the API reference at `https://<nessus-host>:<port>/api#/overview`
+for endpoint availability and required permissions.
 
 ### Configuration variables
 
@@ -30,16 +37,19 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate the asset configuration using api tokens <br>
+[test connectivity](#action-test-connectivity) - Validate the asset configuration using API tokens. <br>
 [list policies](#action-list-policies) - List the available scan policies <br>
-[scan endpoint](#action-scan-endpoint) - Scans a host using the selected scan policy ID
+[scan endpoint](#action-scan-endpoint) - Scans a host using the selected scan policy ID <br>
+[make request](#action-make-request) - Send an authenticated HTTP request to a relative path on the configured Nessus server.
 
 ## action: 'test connectivity'
 
-Validate the asset configuration using api tokens
+Validate the asset configuration using API tokens.
 
 Type: **test** <br>
 Read only: **True**
+
+Basic test for app.
 
 #### Action Parameters
 
@@ -47,7 +57,12 @@ No parameters are required for this action
 
 #### Action Output
 
-No Output
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'list policies'
 
@@ -64,12 +79,13 @@ No parameters are required for this action
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.data.\*.creation_date | numeric | | 1500907246 |
-action_result.data.\*.description | string | | |
-action_result.data.\*.id | string | `nessus policy id` | 4 |
-action_result.data.\*.last_modification_date | numeric | | 1500907264 |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.data.\*.id | numeric | `nessus policy id` | 4 |
 action_result.data.\*.name | string | | Policy for basic network test - Herman |
+action_result.data.\*.creation_date | numeric | | 1500907246 |
+action_result.data.\*.last_modification_date | numeric | | 1500907264 |
+action_result.data.\*.description | string | | |
 action_result.data.\*.no_target | string | | false |
 action_result.data.\*.owner | string | | admin |
 action_result.data.\*.owner_id | numeric | | 2 |
@@ -78,7 +94,6 @@ action_result.data.\*.template_uuid | string | | 731a8e52-3ea6-a291-ec0a-d2ff061
 action_result.data.\*.user_permissions | numeric | | 128 |
 action_result.data.\*.visibility | string | | shared |
 action_result.summary.policy_count | numeric | | 1 |
-action_result.message | string | | Policy count: 1 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -102,28 +117,67 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.policy_id | string | `nessus policy id` | 4 |
-action_result.parameter.target_to_scan | string | `ip` `hostname` | 172.16.54.130 |
-action_result.data.\*.critical | numeric | | 1 |
-action_result.data.\*.high | numeric | | 4 |
-action_result.data.\*.host_id | numeric | | 2 |
-action_result.data.\*.host_index | numeric | | 0 |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.target_to_scan | string | `ip` `hostname` | |
+action_result.parameter.policy_id | string | `nessus policy id` | |
 action_result.data.\*.hostname | string | `ip` `host name` | 172.16.54.130 |
-action_result.data.\*.info | numeric | | 71 |
+action_result.data.\*.score | numeric | | 14791 |
 action_result.data.\*.low | numeric | | 2 |
 action_result.data.\*.medium | numeric | | 7 |
+action_result.data.\*.high | numeric | | 4 |
+action_result.data.\*.critical | numeric | | 1 |
+action_result.data.\*.host_id | numeric | | 2 |
+action_result.data.\*.host_index | numeric | | 0 |
+action_result.data.\*.info | numeric | | 71 |
 action_result.data.\*.numchecksconsidered | numeric | | 4139 |
 action_result.data.\*.progress | string | | 4139-4139/91296-91296 |
 action_result.data.\*.scanprogresscurrent | numeric | | 4139 |
 action_result.data.\*.scanprogresstotal | numeric | | 4139 |
-action_result.data.\*.score | numeric | | 14791 |
 action_result.data.\*.severity | numeric | | 85 |
 action_result.data.\*.severitycount.item.\*.count | numeric | | 71 |
 action_result.data.\*.severitycount.item.\*.severitylevel | numeric | | 0 |
 action_result.data.\*.totalchecksconsidered | numeric | | 4139 |
 action_result.summary.total_vulns | numeric | | 14 |
-action_result.message | string | | Total vulns: 14 |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
+
+## action: 'make request'
+
+Send an authenticated HTTP request to a relative path on the configured Nessus server.
+
+Type: **generic** <br>
+Read only: **False**
+
+'make request' action for the app. Used to handle arbitrary HTTP requests with the app's asset
+
+#### Action Parameters
+
+PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
+--------- | -------- | ----------- | ---- | --------
+**http_method** | required | The HTTP method to use for the request. | string | |
+**endpoint** | required | The endpoint to send the request to. | string | |
+**headers** | optional | The headers to send with the request (JSON object). An example is {'Content-Type': 'application/json'} | string | |
+**query_parameters** | optional | Parameters to append to the URL (JSON object or query string). An example is ?key=value&key2=value2 | string | |
+**body** | optional | The body to send with the request (JSON object). An example is {'key': 'value', 'key2': 'value2'} | string | |
+**timeout** | optional | The timeout for the request in seconds. | numeric | |
+**verify_ssl** | optional | Whether to verify the SSL certificate. Default is True. | boolean | |
+
+#### Action Output
+
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.http_method | string | | |
+action_result.parameter.endpoint | string | | |
+action_result.parameter.headers | string | | |
+action_result.parameter.query_parameters | string | | |
+action_result.parameter.body | string | | |
+action_result.parameter.timeout | numeric | | |
+action_result.parameter.verify_ssl | boolean | | |
+action_result.data.\*.status_code | numeric | | 200 404 500 |
+action_result.data.\*.response_body | string | | {"key": "value"} |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 

@@ -61,7 +61,7 @@ repos:
         exclude: "README.md"
   # Central hooks
   - repo: https://github.com/phantomcyber/dev-cicd-tools
-    rev: v2.1.7
+    rev: v2.2.4
     hooks:
       - id: build-docs
         language: python
@@ -75,6 +75,7 @@ repos:
         language: python
         additional_dependencies: ["local-hooks"]
       - id: notice-file
+        entry: env PYTHONHASHSEED=0 generate-notice
         language: python
         additional_dependencies: ["local-hooks"]
         args: ['.']

@@ -50,7 +50,12 @@ class NessusCloudConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -78,14 +83,21 @@ class NessusCloudConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             self._dump_error_log(e, "Error occurred in _process_json_response")
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -124,7 +136,9 @@ class NessusCloudConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, method="get", data=None, headers=None, params=None):
+    def _make_rest_call(
+        self, endpoint, action_result, method="get", data=None, headers=None, params=None
+    ):
         resp_json = None
 
         headers, server, verify = self._build_request()
@@ -135,13 +149,20 @@ class NessusCloudConnector(BaseConnector):
             request_func = getattr(requests, method)
         except AttributeError as ae:
             self._dump_error_log(ae, "Error occurred in _make_rest_call")
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
             r = request_func(url, headers=headers, json=data, params=params, verify=verify)
         except Exception as e:
             self._dump_error_log(e, "Error occurred in _make_rest_call")
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -208,7 +229,9 @@ class NessusCloudConnector(BaseConnector):
 
         self.save_progress("Launching scan against " + str(host_to_scan))
 
-        ret_val, running_scan_data = self._make_rest_call("scans", action_result, method="post", data=scanOptions)
+        ret_val, running_scan_data = self._make_rest_call(
+            "scans", action_result, method="post", data=scanOptions
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -236,10 +259,14 @@ class NessusCloudConnector(BaseConnector):
                 break
 
             if scan_state in terminal_failure_states:
-                return action_result.set_status(phantom.APP_ERROR, f"Nessus scan ended in terminal state '{scan_state}'")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Nessus scan ended in terminal state '{scan_state}'"
+                )
 
             if time.monotonic() >= polling_deadline:
-                return action_result.set_status(phantom.APP_ERROR, "Timed out waiting for Nessus scan to complete")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Timed out waiting for Nessus scan to complete"
+                )
 
             self.send_progress(f"scan still in progress ({scan_state})")
             time.sleep(30)
@@ -251,11 +278,15 @@ class NessusCloudConnector(BaseConnector):
             action_result.add_data(curr_item)
 
         if hosts:
-            total = sum(host["low"] + host["medium"] + host["high"] + host["critical"] for host in hosts)
+            total = sum(
+                host["low"] + host["medium"] + host["high"] + host["critical"] for host in hosts
+            )
             summary = action_result.update_summary({})
             summary["total_vulns"] = total
         else:
-            return action_result.set_status(phantom.APP_ERROR, "Response is empty. Please check the input parameters.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Response is empty. Please check the input parameters."
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -321,7 +352,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -340,7 +373,8 @@ if __name__ == "__main__":
         try:
             login_url = BaseConnector._get_phantom_base_url() + "login"
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 
             data = {"username": username, "password": password, "csrfmiddlewaretoken": csrftoken}

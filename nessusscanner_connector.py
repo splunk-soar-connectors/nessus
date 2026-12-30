@@ -26,7 +26,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Imports local to this App
-from nessusscanner_consts import *
+import nessusscanner_consts as consts
 
 
 class RetVal(tuple):
@@ -170,12 +170,12 @@ class NessusCloudConnector(BaseConnector):
     def _build_request(self):
         config = self.get_config()
 
-        accessKey = config.get(ACCESS_KEY)
-        secretKey = config.get(SECRET_KEY)
-        server = config.get(NESSUS_SERVER)
+        accessKey = config.get(consts.ACCESS_KEY)
+        secretKey = config.get(consts.SECRET_KEY)
+        server = config.get(consts.NESSUS_SERVER)
 
-        port = config.get(LISTEN_PORT)
-        verifyCert = config.get(VERIFY_CERT)
+        port = config.get(consts.LISTEN_PORT)
+        verifyCert = config.get(consts.VERIFY_CERT)
 
         server = f"https://{server}:{port}/"
 
@@ -208,10 +208,10 @@ class NessusCloudConnector(BaseConnector):
         self.add_action_result(action_result)
 
         # target to scan
-        host_to_scan = param[TARGET_TO_SCAN]
+        host_to_scan = param[consts.TARGET_TO_SCAN]
 
         # get the id of the scan policy to use
-        policy_id = param[POLICY_ID]
+        policy_id = param[consts.POLICY_ID]
 
         # these are the options needed to create the scan launched. The scan uses the policy id and targets from
         # Phantom. The UUID does not need to be changed as it comes from the advanced scan template

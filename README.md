@@ -1,7 +1,7 @@
 # Nessus
 
 Publisher: Splunk <br>
-Connector Version: 2.3.0 <br>
+Connector Version: 2.3.1 <br>
 Product Vendor: Tenable <br>
 Product Name: Nessus <br>
 Minimum Product Version: 7.0.0

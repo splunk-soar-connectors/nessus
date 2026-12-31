@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.3.0 <br>
 Product Vendor: Tenable <br>
 Product Name: Nessus <br>
-Minimum Product Version: 5.3.5
+Minimum Product Version: 7.0.0
 
 This app integrates with Tenable's Nessus scanner to provide endpoint-based investigative actions
 
